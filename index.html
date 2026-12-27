@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diwali - Mystery of the Lost Diyas</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Georgia, serif;
+    text-align: center;
+    color: white;
+    background: linear-gradient(135deg,#10082c,#45134e,#a13c60);
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "✦     ✧       ✦       ✧      ✦";
+    position: fixed;
+    top: 10%;
+    left: 0;
+    width: 100%;
+    color: #ffe7a0;
+    font-size: 25px;
+    letter-spacing: 35px;
+    opacity: 0.5;
+    animation: sparkle 4s infinite alternate;
+    pointer-events: none;
+}
+
+@keyframes sparkle {
+    from { opacity: 0.2; }
+    to { opacity: 0.9; }
+}
+
+h1 {
+    color: #ffd76b;
+    font-size: 38px;
+    text-shadow: 0 0 15px #ff9d27;
+    margin: 20px 5px 5px;
+}
+
+.subtitle {
+    color: #ffe8bd;
+    letter-spacing: 2px;
+}
+
+.screen {
+    display: none;
+    padding: 15px;
+}
+
+.screen.active {
+    display: block;
+}
+
+.card {
+    width: 92%;
+    max-width: 750px;
+    margin: 20px auto;
+    padding: 25px 15px;
+    background: rgba(255,255,255,0.10);
+    border: 2px solid #ffd76b;
+    border-radius: 22px;
+    box-shadow: 0 0 25px rgba(255,190,70,0.3);
+    animation: appear 0.7s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+button {
+    background: linear-gradient(135deg,#ffbd45,#ffe18b);
+    color: #35103f;
+    border: none;
+    border-radius: 25px;
+    padding: 13px 25px;
+    margin: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 18px #ffd76b;
+}
+
+.info {
+    font-family: Arial,sans-serif;
+    font-size: 19px;
+    margin: 15px;
+}
+
+#score {
+    color: #ffd76b;
+    font-weight: bold;
+}
+
+.progress-container {
+    width: 85%;
+    max-width: 400px;
+    height: 13px;
+    background: #ffffff33;
+    border-radius: 20px;
+    margin: 15px auto;
+    overflow: hidden;
+}
+
+#progress {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg,#ffb52e,#fff18a);
+    transition: width 0.4s;
+}
+
+#game {
+    width: 95%;
+    max-width: 750px;
+    height: 430px;
+    margin: 15px auto;
+    position: relative;
+    overflow: hidden;
+    border: 4px solid #ffd76b;
+    border-radius: 18px;
+    background: linear-gradient(#101943 5%,#49235f 60%,#c06c51);
+    box-shadow: 0 0 25px #ffb347;
+}
+
+.moon {
+    position: absolute;
+    top: 20px;
+    right: 35px;
+    font-size: 48px;
+    animation: moonGlow 3s infinite alternate;
+}
+
+@keyframes moonGlow {
+    from { filter: drop-shadow(0 0 5px white); }
+    to { filter: drop-shadow(0 0 20px #ffe9a6); }
+}
+
+.star {
+    position: absolute;
+    color: #fff4a8;
+    animation: twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle {
+    from { opacity: 0.3; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1.2); }
+}
+
+.house {
+    position: absolute;
+    bottom: 65px;
+    font-size: 85px;
+    filter: drop-shadow(0 0 8px #ffb347);
+}
+
+.house.one { left: 20px; }
+.house.two { right: 20px; }
+
+.ground {
+    position: absolute;
+    bottom: 0;
+    height: 65px;
+    width: 100%;
+    background: linear-gradient(#49254c,#21152d);
+}
+
+.decoration {
+    position: absolute;
+    font-size: 32px;
+}
+
+.hidden-diya {
+    position: absolute;
+    font-size: 30px;
+    cursor: pointer;
+    opacity: 0.5;
+    border: none;
+    background: transparent;
+    padding: 5px;
+    margin: 0;
+    filter: drop-shadow(0 0 5px #ffb347);
+}
+
+.hidden-diya:hover {
+    opacity: 1;
+    transform: scale(1.4);
+}
+
+.hidden-diya.found {
+    opacity: 1;
+    cursor: default;
+    filter: drop-shadow(0 0 18px gold);
+}
+
+.message {
+    min-height: 35px;
+    color: #ffe49b;
+    font-family: Arial,sans-serif;
+    font-size: 17px;
+}
+
+#level1Complete,
+#level2Complete {
+    display: none;
+}
+
+.rangoli {
+    font-size: 55px;
+    margin: 25px auto;
+    letter-spacing: 8px;
+    animation: rangoliGlow 2s infinite alternate;
+}
+
+@keyframes rangoliGlow {
+    from { filter: drop-shadow(0 0 3px #ffd76b); }
+    to { filter: drop-shadow(0 0 18px #ffb347); }
+}
+
+.options {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.color-option {
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    border: 4px solid white;
+    padding: 0;
+}
+
+.final-art {
+    font-size: 65px;
+    margin: 20px;
+    animation: celebration 1.5s infinite alternate;
+}
+
+@keyframes celebration {
+    from { transform: scale(1); }
+    to { transform: scale(1.12); }
+}
+
+.fireworks {
+    font-size: 35px;
+    animation: fireworks 1s infinite alternate;
+}
+
+@keyframes fireworks {
+    from { transform: translateY(5px) rotate(-8deg); }
+    to { transform: translateY(-10px) rotate(8deg); }
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🪔 DIWALI 🪔</h1>
+<p class="subtitle">MYSTERY OF THE LOST DIYAS</p>
+
+
+<!-- WELCOME SCREEN -->
+
+<section id="welcome" class="screen active">
+
+<div class="card">
+
+<h2>✨ Welcome to the Festival of Lights ✨</h2>
+
+<p>
+A mysterious darkness has fallen over the magical Diwali village.
+Five magical diyas have disappeared!
+</p>
+
+<p>
+Find the missing diyas, solve the rangoli puzzle
+and restore the festival.
+</p>
+
+<div class="final-art">🪔 🌙 🪔</div>
+
+<button onclick="startGame()">START YOUR ADVENTURE</button>
+
+</div>
+
+</section>
+
+
+<!-- LEVEL 1 -->
+
+<section id="level1" class="screen">
+
+<h2>Level 1: Find the Missing Diyas</h2>
+
+<p>Search the village and find all five hidden diyas!</p>
+
+<div class="info">
+Diyas Found: <span id="score">0</span> / 5
+</div>
+
+<div class="progress-container">
+<div id="progress"></div>
+</div>
+
+<div id="game">
+
+<div class="moon">🌙</div>
+
+<span class="star" style="top:35px;left:90px">✦</span>
+<span class="star" style="top:100px;left:260px">✧</span>
+<span class="star" style="top:65px;left:450px">✦</span>
+<span class="star" style="top:160px;left:600px">✧</span>
+
+<div class="house one">🏠</div>
+<div class="house two">🏠</div>
+
+<div class="decoration" style="left:170px;top:260px">🌸</div>
+<div class="decoration" style="left:320px;top:310px">🎊</div>
+<div class="decoration" style="right:140px;top:260px">🌺</div>
+<div class="decoration" style="left:40px;top:180px">🎆</div>
+<div class="decoration" style="right:35px;top:190px">🎆</div>
+
+<div class="ground"></div>
+
+<button class="hidden-diya" style="left:12%;top:70%" onclick="findDiya(this)">🪔</button>
+
+<button class="hidden-diya" style="left:35%;top:48%" onclick="findDiya(this)">🪔</button>
+
+<button class="hidden-diya" style="left:57%;top:72%" onclick="findDiya(this)">🪔</button>
+
+<button class="hidden-diya" style="left:77%;top:45%" onclick="findDiya(this)">🪔</button>
+
+<button class="hidden-diya" style="left:48%;top:20%" onclick="findDiya(this)">🪔</button>
+
+</div>
+
+<p id="message" class="message">
+Look carefully around the village!
+</p>
+
+<div id="level1Complete">
+
+<h3>🎉 Level 1 Completed! 🎉</h3>
+
+<p>You found all five magical diyas!</p>
+
+<button onclick="showLevel('level2')">
+UNLOCK LEVEL 2 ➜
+</button>
+
+</div>
+
+</section>
+
+
+<!-- LEVEL 2 -->
+
+<section id="level2" class="screen">
+
+<div class="card">
+
+<h2>🌸 Level 2: The Rangoli Mystery 🌸</h2>
+
+<p>
+The village is brighter now, but the magical rangoli
+is incomplete!
+</p>
+
+<p>Choose the missing colour to restore the pattern.</p>
+
+<div class="rangoli">
+🌸 🟡 🌸 🟡 ?
+</div>
+
+<h3>Which colour completes the pattern?</h3>
+
+<div class="options">
+
+<button class="color-option"
+style="background:#ff4d6d"
+aria-label="Pink"
+onclick="checkAnswer('pink')"></button>
+
+<button class="color-option"
+style="background:#ffd700"
+aria-label="Yellow"
+onclick="checkAnswer('yellow')"></button>
+
+<button class="color-option"
+style="background:#4da6ff"
+aria-label="Blue"
+onclick="checkAnswer('blue')"></button>
+
+<button class="color-option"
+style="background:#8be04e"
+aria-label="Green"
+onclick="checkAnswer('green')"></button>
+
+</div>
+
+<p id="puzzleMessage" class="message">
+Choose the correct colour!
+</p>
+
+<div id="level2Complete">
+
+<h3>✨ Amazing! You solved the puzzle! ✨</h3>
+
+<p>The magical rangoli is complete.</p>
+
+<button onclick="finishGame()">
+COMPLETE THE FESTIVAL ➜
+</button>
+
+</div>
+
+</div>
+
+</section>
+
+
+<!-- FINAL SCREEN -->
+
+<section id="finalScreen" class="screen">
+
+<div class="card">
+
+<h2>🎆 THE FESTIVAL IS RESTORED! 🎆</h2>
+
+<div class="fireworks">🎆 ✨ 🎇 ✨ 🎆</div>
+
+<div class="final-art">
+🪔 🌸 🎊 🪔
+</div>
+
+<p>
+You found all the magical diyas and
+solved the mysterious rangoli puzzle.
+</p>
+
+<h3>🏆 Congratulations, Festival Hero! 🏆</h3>
+
+<p>Your final score: <strong id="finalScore">0</strong> points</p>
+
+<p>The village shines brighter than ever!</p>
+
+<h2>Happy Diwali! ✨</h2>
+
+<button onclick="location.reload()">PLAY AGAIN</button>
+
+</div>
+
+</section>
+
+
+<script>
+
+let score = 0;
+let puzzleSolved = false;
+
+
+// SCREEN NAVIGATION
+
+function showLevel(id) {
+
+    document.querySelectorAll(".screen").forEach(function(screen) {
+        screen.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+
+    window.scrollTo(0, 0);
+}
+
+
+// START GAME
+
+function startGame() {
+    showLevel("level1");
+}
+
+
+// FIND DIYAS
+
+function findDiya(element) {
+
+    if (element.classList.contains("found")) {
+        return;
+    }
+
+    element.classList.add("found");
+    element.disabled = true;
+
+    score++;
+
+    document.getElementById("score").textContent = score;
+
+    document.getElementById("progress").style.width =
+    (score / 5 * 100) + "%";
+
+    if (score < 5) {
+
+        document.getElementById("message").textContent =
+        "✨ Wonderful! You found a diya. Keep searching!";
+
+    }
+
+    if (score === 5) {
+
+        document.getElementById("message").textContent =
+        "All five magical diyas have been found!";
+
+        document.getElementById("level1Complete").style.display = "block";
+
+    }
+
+}
+
+
+// RANGOLI PUZZLE
+
+function checkAnswer(answer) {
+
+    if (puzzleSolved) {
+        return;
+    }
+
+    if (answer === "pink") {
+
+        puzzleSolved = true;
+
+        document.getElementById("puzzleMessage").textContent =
+        "🎉 Correct! You restored the magical rangoli!";
+
+        document.getElementById("level2Complete").style.display = "block";
+
+        score += 50;
+
+    } else {
+
+        document.getElementById("puzzleMessage").textContent =
+        "Not quite! Look at the repeating pattern and try again.";
+
+    }
+
+}
+
+
+// FINISH GAME
+
+function finishGame() {
+
+    document.getElementById("finalScore").textContent = score;
+
+    showLevel("finalScreen");
+
+}
+
+</script>
+
+</body>
+</html>
